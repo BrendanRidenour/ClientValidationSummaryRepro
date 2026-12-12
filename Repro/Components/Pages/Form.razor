@@ -1,0 +1,54 @@
+﻿@page "/form"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>Form</PageTitle>
+
+<h1>ValidationSummary with Model</h1>
+
+<p>Enhanced navigation: @(Enhance ? "on" : "off")</p>
+
+<EditForm method="post" FormName="repro" EditContext="_editContext" Enhance="Enhance"
+          OnValidSubmit="Submit">
+    <DataAnnotationsValidator />
+
+    <div>
+        <label for="email">Email</label>
+        <InputText id="email" @bind-Value="Model!.Email" />
+        <ValidationMessage For="() => Model!.Email" />
+    </div>
+
+    <button type="submit">Submit</button>
+
+    <ValidationSummary Model="Model" />
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+    public FormModel? Model { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Enhance { get; set; }
+
+    private EditContext? _editContext;
+    private ValidationMessageStore? _store;
+
+    protected override void OnInitialized()
+    {
+        Model ??= new();
+        _editContext = new EditContext(Model);
+        _store = new ValidationMessageStore(_editContext);
+    }
+
+    private void Submit()
+    {
+        _store!.Add(new FieldIdentifier(Model!, string.Empty), "Model-level message from the server.");
+        _editContext!.NotifyValidationStateChanged();
+    }
+
+    public class FormModel
+    {
+        [Required(ErrorMessage = "Email is required.")]
+        public string? Email { get; set; }
+    }
+}
